@@ -18,7 +18,7 @@ CREATE TABLE Sales.EmployeeLogs
 GO
 
 -- Step 2: Create Trigger on Employees Table
-CREATE TRIGGER trg_AfterInsertEmployee
+ALTER TRIGGER trg_AfterInsertEmployee
 ON Sales.Employees
 AFTER INSERT
 AS
