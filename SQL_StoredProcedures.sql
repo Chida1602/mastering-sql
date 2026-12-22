@@ -133,16 +133,16 @@ ALTER PROCEDURE GetCustomerSummaryVariables
 		@Country NVARCHAR(50) ='USA'
 AS 
 BEGIN 
-	-- Declare the variables
+	-- step-1: Declare the variables
 	DECLARE @TotalCustomers INT, @AvgScore FLOAT;
-
+	-- step-2: assign the values 
 	SELECT 
 		@TotalCustomers= COUNT(*) ,
 		@AvgScore = AVG(Score)
 	FROM Sales.Customers
 	WHERE Country= @Country;
-
-	PRINT 'Total Customers From germany ' + @Country + ':' + CAST(@TotalCustomers As NVARCHAR);
+	-- step-3 : use Variables
+	PRINT 'Total Customers From  ' + @Country + ':' + CAST(@TotalCustomers As NVARCHAR);
 	PRINT 'Average Score from ' + @Country + ':' +  CAST(@AvgScore As NVARCHAR);
 
 	-- find the total number of orders and Total sales
@@ -216,7 +216,7 @@ EXEC GetCustomerSummaryIfElse;
 					/* Error Handling */
 
 GO
-CREATE PROCEDURE GetCustomerSummaryErrorHandling
+ALTER PROCEDURE GetCustomerSummaryErrorHandling
 		@Country NVARCHAR(50) ='USA'
 AS 
 
@@ -282,7 +282,7 @@ EXEC GetCustomerSummaryErrorHandling @Country ='Germany';
 				/* styling Stored Procedures */
 
 GO
-CREATE PROCEDURE GetCustomerSummaryStyling
+ALTER PROCEDURE GetCustomerSummaryStyling
 		@Country NVARCHAR(50) ='USA'
 AS 
 

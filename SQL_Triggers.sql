@@ -8,6 +8,8 @@
 */
 
 -- Step 1: Create Log Table
+DROP TABLE sales.EmployeeLogs;
+
 CREATE TABLE Sales.EmployeeLogs
 (
     LogID      INT IDENTITY(1,1) PRIMARY KEY,
@@ -18,7 +20,7 @@ CREATE TABLE Sales.EmployeeLogs
 GO
 
 -- Step 2: Create Trigger on Employees Table
-ALTER TRIGGER trg_AfterInsertEmployee
+CREATE TRIGGER trg_AfterInsertEmployee
 ON Sales.Employees
 AFTER INSERT
 AS
@@ -34,7 +36,7 @@ GO
 
 -- Step 3: Insert New Data Into Employees
 INSERT INTO Sales.Employees
-VALUES (6, 'Maria', 'Doe', 'HR', '1988-01-12', 'F', 80000, 3);
+VALUES (7, 'Maria', 'Doe', 'HR', '1988-01-12', 'F', 80000, 3);
 GO
 
 -- Check the Logs
