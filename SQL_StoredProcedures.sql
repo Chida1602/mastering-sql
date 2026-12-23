@@ -196,7 +196,7 @@ BEGIN
 	FROM Sales.Customers
 	WHERE Country= @Country;
 
-	PRINT 'Total Customers From germany ' + @Country + ':' + CAST(@TotalCustomers As NVARCHAR);
+	PRINT 'Total Customers From ' + @Country + ':' + CAST(@TotalCustomers As NVARCHAR);
 	PRINT 'Average Score from ' + @Country + ':' +  CAST(@AvgScore As NVARCHAR);
 
 	-- find the total number of orders and Total sales
@@ -262,12 +262,13 @@ BEGIN TRY
 	WHERE c.Country = @Country;
 
 END TRY 
+-- catch
 BEGIN CATCH 
-PRINT('An error occured');
-PRINT('Error Message: '+ ERROR_MESSAGE());
-PRINT('Error Number: '+ CAST(ERROR_NUMBER() AS NVARCHAR));
-PRINT('Error Line: '+ CAST(ERROR_LINE() AS NVARCHAR));
-PRINT('Erroe Procedure: ' + ERROR_PROCEDURE());
+	PRINT('An error occured');
+	PRINT('Error Message: '+ ERROR_MESSAGE());
+	PRINT('Error Number: '+ CAST(ERROR_NUMBER() AS NVARCHAR));
+	PRINT('Error Line: '+ CAST(ERROR_LINE() AS NVARCHAR));
+	PRINT('Erroe Procedure: ' + ERROR_PROCEDURE());
 END CATCH
 END
 GO
@@ -280,6 +281,7 @@ EXEC GetCustomerSummaryErrorHandling;
 EXEC GetCustomerSummaryErrorHandling @Country ='Germany';
 
 				/* styling Stored Procedures */
+
 
 GO
 ALTER PROCEDURE GetCustomerSummaryStyling
