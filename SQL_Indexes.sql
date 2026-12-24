@@ -164,8 +164,83 @@ ON FactInternetSales_CS;
 DROP INDEX idx_FactInternetSales_CS_PK
 ON FactInternetSales_CS;
 
+-- Create a non-Clustered Columnstore Index on FactInternetSales_CS
 CREATE NONCLUSTERED COLUMNSTORE INDEX idx_FactInternetSales_CS_up
 ON FactInternetSales_CS(unitPrice);
 
 DROP INDEX idx_FactInternetSales_CS_up
 ON FactInternetSales_CS;
+
+/* ==============================================================================
+   Unique Indexes
+============================================================================== */
+
+USE SalesDB;
+
+SELECT * FROM Sales.Products;
+
+-- Attempt to create a Unique Index on the Category column in Sales.Products.
+--  Note: This may fail if duplicate values exist.
+
+CREATE UNIQUE NONCLUSTERED INDEX idx_products_Category
+ON Sales.Products(Category) ;
+  
+-- Create a Unique nonclustered Index on the Product column in Sales.Products
+CREATE UNIQUE NONCLUSTERED INDEX idx_Products_Product
+ON Sales.Products(Product)
+  
+-- Test Insert: Attempt to insert a duplicate value (should fail if the constraint is enforced)
+INSERT INTO Sales.Products (ProductID, Product)
+VALUES (106, 'Caps');
+
+-- Drop the unique index 
+DROP INDEX idx_Products_Product 
+ON Sales.Products
+
+-- Test Insert: Attempt to insert a duplicate value (should allow bcoz the unique index is dropped)
+INSERT INTO Sales.Products(ProductID,Product)
+Values(106,'caps')
+
+-- create a table copy of sales.Products
+SELECT *
+INTO Sales.Products_Copy
+FROM Sales.Products;
+
+-- Check whether the table have any indexes
+EXEC sp_helpindex 'Sales.Products_Copy';
+
+-- Create a Unique Clustered Index on the Product column in Sales.Products
+CREATE UNIQUE CLUSTERED INDEX idx_ProductsCopy_Product
+ON Sales.Products_Copy(Product);
+
+-- Test Insert: Attempt to insert a duplicate value (should fail if the constraint is enforced)
+INSERT INTO Sales.Products_Copy (ProductID, Product)
+VALUES (106, 'Caps');
+
+/* ==============================================================================
+   Filtered Indexes
+============================================================================== */
+
+-- Test Query: Select Customers where Country is 'USA' 
+SELECT *
+FROM Sales.Customers
+WHERE Country = 'USA';
+
+-- To turn On the performance statistics
+SET STATISTICS TIME ON;
+SET STATISTICS IO ON;
+  
+-- Create a Non-Clustered Filtered Index on the Country column for rows where Country = 'USA'
+CREATE NONCLUSTERED INDEX idx_Customers_Country
+ON Sales.Customers (Country)
+WHERE Country = 'USA';
+
+-- Test Query: Select Customers where Country is 'Germany' will be slower as there is no filtered index
+SELECT *
+FROM Sales.Customers
+WHERE Country = 'Germany';
+
+-- To turn off the performance statistics
+SET STATISTICS TIME OFF;
+SET STATISTICS IO OFF;
+  
