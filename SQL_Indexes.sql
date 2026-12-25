@@ -243,4 +243,13 @@ WHERE Country = 'Germany';
 -- To turn off the performance statistics
 SET STATISTICS TIME OFF;
 SET STATISTICS IO OFF;
-  
+ 
+/* ==============================================================================
+   Index Monitoring
+-------------------------------------------------------------------------------
+     - List indexes and monitor their usage.
+     - Report missing and duplicate indexes.
+     - Retrieve and update statistics.
+     - Check index fragmentation and perform index maintenance (reorganize/rebuild).
+=================================================================================
+*/
