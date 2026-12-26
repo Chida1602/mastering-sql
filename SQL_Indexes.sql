@@ -248,8 +248,85 @@ SET STATISTICS IO OFF;
    Index Monitoring
 -------------------------------------------------------------------------------
      - List indexes and monitor their usage.
+
+
+
      - Report missing and duplicate indexes.
      - Retrieve and update statistics.
      - Check index fragmentation and perform index maintenance (reorganize/rebuild).
 =================================================================================
 */
+
+-- List all indexes on a specific table
+sp_helpindex 'Sales.DBCustomers'
+
+sp_helpindex 'Sales.Customers'
+
+SELECT * FROM sys.indexes;
+
+SELECT * FROM sys.tables;
+
+SELECT * FROM sys.dm_db_index_usage_stats
+
+-- Monitor Index Usage
+SELECT 
+	tbl.name AS TableName,
+    idx.name AS IndexName,
+    idx.type_desc AS IndexType,
+    idx.is_primary_key AS IsPrimaryKey,
+    idx.is_unique AS IsUnique,
+    idx.is_disabled AS IsDisabled,
+    s.user_seeks AS UserSeeks,
+    s.user_scans AS UserScans,
+    s.user_lookups AS UserLookups,
+    s.user_updates AS UserUpdates,
+    COALESCE(s.last_user_seek, s.last_user_scan) AS LastUpdate
+FROM sys.indexes idx
+JOIN sys.tables tbl
+    ON idx.object_id = tbl.object_id
+LEFT JOIN sys.dm_db_index_usage_stats s
+    ON s.object_id = idx.object_id
+    AND s.index_id = idx.index_id
+ORDER BY tbl.name, idx.name;
+
+-- Test trail : we have now used the index in the sales.Products table 
+-- lets now re-run the above to check the usage of the index
+SELECT * FROM Sales.Products
+WHERE Product='Caps';
+
+/* ==============================================================================
+   Monitor Missing Indexes
+============================================================================== */
+
+USE AdventureWorksDW2025;
+
+SELECT
+    fs.SalesOrderNumber,
+    dp.EnglishProductName,
+    dp.Color
+FROM FactInternetSales fs
+INNER JOIN DimProduct dp
+ON fs.ProductKey = dp.Productkey
+WHERE dp.Color = 'Black'
+AND fs.OrderDatekey BETWEEN 20101229 AND 20101231
+
+SELECT * 
+FROM sys.dm_db_missing_index_details;
+
+/* ==============================================================================
+   Monitor Duplicate Indexes
+============================================================================== */
+USE SalesDB;
+
+SELECT  
+	tbl.name AS TableName,
+	col.name AS IndexColumn,
+	idx.name AS IndexName,
+	idx.type_desc AS IndexType,
+	COUNT(*) OVER (PARTITION BY  tbl.name , col.name ) ColumnCount
+FROM sys.indexes idx
+JOIN sys.tables tbl ON idx.object_id = tbl.object_id
+JOIN sys.index_columns ic ON idx.object_id = ic.object_id AND idx.index_id = ic.index_id
+JOIN sys.columns col ON ic.object_id = col.object_id AND ic.column_id = col.column_id
+ORDER BY ColumnCount DESC
+
