@@ -360,3 +360,87 @@ GO
 -- Update statistics for all tables in the database
 EXEC sp_updatestats;
 GO
+
+/* ==============================================================================
+   Fragementations
+============================================================================== */
+
+-- Retrieve index fragmentation statistics for the current database
+SELECT * FROM sys.dm_db_index_physical_stats(DB_ID(), NULL, NULL, NULL, 'LIMITED') 
+ 
+SELECT 
+    tbl.name AS TableName,
+    idx.name AS IndexName,
+    s.avg_fragmentation_in_percent,
+    s.page_count
+FROM sys.dm_db_index_physical_stats(DB_ID(), NULL, NULL, NULL, 'LIMITED') AS s
+INNER JOIN sys.tables tbl 
+    ON s.object_id = tbl.object_id
+INNER JOIN sys.indexes AS idx 
+    ON idx.object_id = s.object_id
+    AND idx.index_id = s.index_id
+ORDER BY s.avg_fragmentation_in_percent DESC;
+
+-- Reorganize the index (lightweight defragmentation)
+ALTER INDEX idx_DBCustomers_CS_FirstName 
+ON Sales.DBcustomers REORGANIZE;
+GO
+
+-- Rebuild the index (full rebuild, more resource-intensive)
+ALTER INDEX idx_Customers_Country 
+ON Sales.Customers REBUILD;
+GO
+
+/* ==============================================================================
+   Fill factor
+============================================================================== */
+
+-- When creating an index:
+CREATE NONCLUSTERED INDEX idx_DBCustomers_CS_FirstNam
+ON Sales.DBcustomers(FirstName)
+WITH (FILLFACTOR = 80);
+
+-- Sales.DBcustomers
+ALTER INDEX idx_Customers_Country 
+ON Sales.Customers 
+REBUILD WITH (FILLFACTOR = 80);
+
+-- To check the fill factor:
+SELECT
+    name,
+    fill_factor
+FROM sys.indexes
+WHERE object_id = OBJECT_ID('DBcustomers');
+
+
+/* ==============================================================================
+   Page Splits
+============================================================================== */
+
+-- Check page splits using sys.dm_os_performance_counters
+/* This tells you how frequently page splits are 
+occurring for the relevant SQL Server object.*/
+SELECT
+    object_name,
+    counter_name,
+    instance_name,
+    cntr_value
+FROM sys.dm_os_performance_counters
+WHERE counter_name LIKE '%Page Splits%';
+
+-- Find page splits for a particular table and index
+SELECT
+    OBJECT_NAME(ios.object_id) AS TableName,
+    i.name AS IndexName,
+    ios.leaf_allocation_count AS LeafPageSplits,
+    ios.nonleaf_allocation_count AS NonLeafPageSplits
+FROM sys.dm_db_index_operational_stats
+(
+    DB_ID(),
+    OBJECT_ID('Sales.DBcustomers'),
+    NULL,
+    NULL
+) AS ios
+JOIN sys.indexes AS i
+    ON ios.object_id = i.object_id
+    AND ios.index_id = i.index_id;
